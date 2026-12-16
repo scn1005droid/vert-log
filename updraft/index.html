@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Updraft app prototype</title>
+<meta name="claude:search" content="A clickable phone-sized prototype of a vertical jump training app called Updraft. You answer a short setup questionnaire about your body, jump, training history, week and injuries, and it assigns a starting profile and builds a 4-week training block with a today view, week view and a color-coded exercise library. Bold blue and white sports app look with colored day icons, a legend and tap-for-info explanations of every training term.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#1c33ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Updraft">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f17);--bg2:light-dark(#e9edf4,#04060a);--ink:light-dark(#0d1524,#eef2f8);--mut:light-dark(#566175,#9ba7b9);--line:light-dark(#e2e6ed,#232b38);--card:light-dark(#f3f5f9,#141a25);--brand:light-dark(#2340ff,#7486ff);--hero:#1c33ee;
+--str:#2f6bff;--pow:#ff7417;--rea:#e8a400;--ten:#16a35a;--post:#d63f7a;--sup:#0a9ea6;
+--legs:#2557ea;--easy:#6b93ff;--upper:#0a9ea6;--jump:#ff7417;--rec:#16a35a;--rest:#8a94a6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg2);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;margin:0;line-height:1.08}
+h1{font-size:34px;font-weight:800}h2{font-size:24px;font-weight:700}h3{font-size:19px;font-weight:700}
+p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+#app{max-width:440px;margin:0 auto;min-height:100%;background:var(--bg);position:relative;display:flex;flex-direction:column}
+@media(min-width:520px){#app{margin:24px auto;min-height:calc(100% - 48px);border-radius:28px;box-shadow:0 12px 48px #0003;overflow:hidden}}
+.pad{padding:0 18px}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.ic{display:inline-grid;place-items:center;border-radius:28%;background:var(--c);flex:none}
+.ic svg{width:62%;height:62%}
+.t{border-bottom:2px dotted currentColor;font-weight:600;line-height:1.2;text-align:start}
+.t::after{content:"i";display:inline-grid;place-items:center;width:15px;height:15px;margin-left:4px;border-radius:50%;background:var(--brand);color:#fff;font:700 11px/1 Barlow,sans-serif;vertical-align:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;width:100%;border-radius:14px;background:var(--brand);color:#fff;font-weight:700;font-size:17px}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--c);color:#fff;white-space:nowrap}
+.chip.rea,.dot.rea{color:#231a00}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none;display:inline-block}
+/* welcome */
+.hero{background:var(--hero);color:#fff;padding:22px 18px 0;position:relative}
+.hero svg{display:block;width:100%;height:auto}
+.logo{display:flex;align-items:center;gap:8px;font:800 22px "Barlow Semi Condensed",sans-serif}
+.logo svg{width:28px;height:28px}
+.wel{padding:24px 18px 28px;display:grid;gap:14px}
+/* onboarding */
+.obh{display:flex;align-items:center;gap:12px;padding:14px 18px;position:sticky;top:0;background:var(--bg);z-index:5}
+.back{width:44px;height:44px;border-radius:12px;background:var(--card);display:grid;place-items:center;flex:none}
+.prog{flex:1;display:grid;gap:4px}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:9px}
+.obb{padding:6px 18px 120px;display:grid;gap:22px}
+.fld{display:grid;gap:8px}
+.fld>label,.fld>.lb{font-weight:700;font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.num{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:0 12px;min-height:52px;flex:1 1 120px}
+.num input{border:0;background:none;color:var(--ink);font:600 18px Barlow,sans-serif;width:100%;min-height:48px}
+.num input:focus{outline:none}.num:focus-within{border-color:var(--brand)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:600;text-align:start;display:grid;gap:1px}
+.opt small{font-weight:500;color:var(--mut);font-size:13px}
+.opt[aria-pressed=true]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,var(--bg))}
+input[type=range]{width:100%;accent-color:var(--brand);height:44px}
+.foot{position:sticky;bottom:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%);margin-top:auto}
+.note{background:var(--card);border-radius:14px;padding:12px 14px;font-size:15px}
+.warn{background:color-mix(in srgb,var(--pow) 16%,var(--bg));border-radius:14px;padding:12px 14px;font-size:15px}
+/* result */
+.pcard{border-radius:20px;padding:20px;color:#fff;background:var(--c);display:grid;gap:10px}
+.pcard.rea{color:#1d1600}
+.why{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.why li{display:flex;gap:10px}.why li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--brand);margin-top:8px;flex:none}
+/* app shell */
+.top{display:flex;align-items:center;gap:10px;padding:12px 18px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+.top .logo{color:var(--brand);font-size:20px;flex:1}
+.kbtn{min-height:40px;padding:0 12px;border-radius:12px;background:var(--card);font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+.views{flex:1;padding:16px 0 24px;display:grid;gap:18px;align-content:start}
+nav.tabs{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav.tabs button{min-height:60px;display:grid;place-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--mut);padding:6px 0}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button[aria-current=page]{color:var(--brand)}
+.phase{margin:0 18px;border-radius:20px;background:var(--hero);color:#fff;padding:16px;display:grid;gap:12px}
+.phase .t{color:#fff}.phase .t::after{background:#fff;color:var(--hero)}
+.waves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.wv{display:grid;gap:4px;font-size:13px;font-weight:600;opacity:.65;text-align:start}
+.wv i{height:6px;border-radius:6px;background:#fff6}
+.wv.on{opacity:1}.wv.on i{background:#fff}
+.wv.past i{background:#fffb}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:0 14px}
+.sd{display:grid;justify-items:center;gap:4px;padding:6px 0 8px;border-radius:14px;border:2px solid transparent;font-size:13px;font-weight:700;position:relative}
+.sd[aria-pressed=true]{border-color:var(--brand);background:var(--card)}
+.sd .g{font-size:11px;font-weight:700;color:var(--mut);line-height:1}
+.sd .td{position:absolute;top:-8px;background:var(--brand);color:#fff;border-radius:6px;font-size:10px;padding:1px 5px}
+.card{margin:0 18px;background:var(--card);border-radius:20px;padding:16px;display:grid;gap:12px}
+.dayh{display:flex;gap:14px;align-items:center}
+.ex{display:grid;gap:8px;padding:14px 0;border-top:1px solid var(--line)}
+.ex:first-of-type{border-top:0}
+.exh{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.exn{display:flex;gap:10px;align-items:center;font-weight:700;font-size:17px;text-align:start;min-height:32px}
+.swap{font-size:13px;font-weight:700;color:var(--brand);min-height:32px;padding:0 4px;flex:none}
+.dose{font-size:15px;color:var(--mut)}
+.dose b{color:var(--ink)}
+.sets{display:flex;gap:8px;flex-wrap:wrap}
+.set{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);font-weight:700;font-size:15px;display:grid;place-items:center;background:var(--bg)}
+.set[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.timer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.timer output{font:800 34px "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums;min-width:96px}
+.tb{min-height:44px;padding:0 16px;border-radius:12px;background:var(--jump);color:#fff;font-weight:700}
+.tb.g{background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.done{display:grid;gap:6px}
+.done .bar i{background:var(--c)}
+.wk{display:flex;gap:6px;padding:0 18px;flex-wrap:wrap}
+.wk button{flex:1 1 70px;min-height:52px;border-radius:12px;border:2px solid var(--line);display:grid;font-weight:700;font-size:15px;line-height:1.15;padding:6px}
+.wk button small{font-weight:600;color:var(--mut);font-size:13px}
+.wk button[aria-pressed=true]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--bg))}
+.vol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;height:120px}
+.vol div{display:grid;gap:4px;align-content:end;height:100%;font-size:13px;font-weight:600;text-align:center}
+.vol i{display:block;border-radius:8px 8px 3px 3px;background:var(--brand);opacity:.35}
+.vol .on i{opacity:1}
+.dl{display:grid}
+.dr{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);text-align:start;width:100%}
+.dr:first-child{border-top:0}
+.dr .nm{flex:1;display:grid;line-height:1.25}
+.dr .nm small{color:var(--mut);font-size:14px}
+.gb{font-size:12px;font-weight:700;border:2px solid var(--line);border-radius:8px;padding:1px 6px;color:var(--mut)}
+.road{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.road li{display:grid;grid-template-columns:34px 1fr;gap:12px;padding-bottom:16px;position:relative}
+.road li::before{content:"";position:absolute;left:16px;top:30px;bottom:0;width:2px;background:var(--line)}
+.road li:last-child::before{display:none}
+.road .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--bg);border:2px solid var(--line)}
+.road .on .n{background:var(--brand);border-color:var(--brand);color:#fff}
+.road .off{opacity:.6}
+/* library */
+.srch{margin:0 18px;display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:0 12px}
+.srch input{flex:1;border:0;background:none;color:var(--ink);font:500 16px Barlow,sans-serif;min-height:48px}
+.srch input:focus{outline:none}.srch:focus-within{border-color:var(--brand)}
+.filt{display:flex;gap:8px;overflow-x:auto;padding:2px 18px 6px;scrollbar-width:none}
+.filt button{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:2px solid var(--line);font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+.filt button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.lib{display:grid;gap:10px;padding:0 18px}
+.lc{background:var(--card);border-radius:16px;padding:14px;display:grid;gap:8px;text-align:start;width:100%}
+.lc .h{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.lc .h b{font-size:17px}
+.fv{display:grid;gap:4px}
+.fvb{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--str),var(--rea));position:relative}
+.fvb i{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--bg);border:3px solid var(--ink);transform:translate(-50%,-50%)}
+.fvl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);font-weight:600}
+.spd{display:flex;gap:4px;align-items:center}
+.spd i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.spd i.f{background:var(--ink)}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut);font-weight:600;flex-wrap:wrap}
+/* sheet */
+#sheet{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:50}
+#sheet.open{display:flex}
+.pan{background:var(--bg);width:100%;max-width:440px;max-height:88%;overflow:auto;border-radius:24px 24px 0 0;padding:8px 18px calc(24px + env(safe-area-inset-bottom,0px));display:grid;gap:16px}
+.grab{width:44px;height:5px;border-radius:5px;background:var(--line);margin:6px auto 0}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.x{width:44px;height:44px;border-radius:12px;background:var(--card);display:grid;place-items:center;flex:none;font-size:22px;line-height:1}
+.sec{display:grid;gap:8px}
+.sec h3{font-size:17px}
+.cues{margin:0;padding-left:22px;display:grid;gap:6px}
+.lk{display:flex;flex-wrap:wrap;gap:8px}
+.lk button{min-height:40px;padding:0 12px;border-radius:12px;border:2px solid var(--line);font-weight:600;display:flex;align-items:center;gap:8px}
+.key{display:grid;gap:10px}
+.key div{display:flex;gap:12px;align-items:center}
+.proto{font-size:13px;color:var(--mut);text-align:center;padding:4px 18px}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+<div id="app"><p class="pad" style="padding-top:40px">Loading Updraft…</p></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Details"><div class="pan" id="pan"></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+/* ---------- glossary: every technical term gets a tap-for-info ---------- */
+const TERMS={
+ standing:['Standing vertical','How high you jump from a standstill, no steps. Measured as jump reach minus standing reach.'],
+ approach:['Approach vertical','How high you jump with a run-up, like a spike or a dunk. Usually 4 to 8 inches more than standing.'],
+ style:['Jump style','Deep sink jumpers dip low and push hard, so they rely on strength. Stiff bounce jumpers use a short quick dip and rely on spring. Most people lean one way. It decides what you need more of.'],
+ bw:['Times body weight','Your best squat for a few good reps divided by your body weight. 145 lb person squatting 220 lb is about 1.5 times body weight.'],
+ pain:['The pain rule','Rate pain from 0 (none) to 10 (worst) every morning and during training. 0 to 2 is fine to train. At 3 or more, stop that exercise or back off for the day. Week to week, your morning number should go down, not up.'],
+ load:['Load management','Doing only as much as your body can recover from, then adding a little each week. It is the number one rule: getting hurt costs more inches than any program adds.'],
+ block:['Training block','A 4-week chunk of training with one main focus. Three harder weeks, then one easy week.'],
+ focus:['Month focus','Each month trains everything a bit but puts one quality first. Changing the focus every month keeps your body adapting instead of getting used to the same work.'],
+ deload:['Deload week','Every 4th week you do about half the sets and reps at the same weights. It lets tendons and joints catch up so the next block starts fresh.'],
+ tank:['In the tank','Stop the set when you could still do that many more good reps. "Leave 2 in the tank" means end the set 2 reps before you would fail. Also called reps in reserve.'],
+ pct:['Percent of your max','A percentage of the most you could lift once. 80% of a 200 lb max is 160 lb. Not sure of your max? Use the "in the tank" guide instead.'],
+ conc:['Concentric','The pushing or lifting part of a rep, when the muscle shortens. Standing up out of a squat.'],
+ iso:['Isometric','Pushing hard without moving, like holding a wall sit. Great for tendons and safe for sore knees.'],
+ secc:['Slow eccentric','Lowering a weight slowly, over 3 to 5 seconds. Builds control and strength in the muscle while it lengthens.'],
+ fecc:['Fast eccentric','Dropping into a position and stopping fast, like the landing before a jump. Trains you to absorb force quickly.'],
+ depth:['Depth and rebound work','Stepping off a box and bouncing straight back up. It trains reactive strength. Powerful, so it comes in small doses and only after a strength base.'],
+ rsi:['Reactive strength (RSI)','How bouncy you are off the ground: time in the air divided by time on the ground. Higher is better. Measure with slow-motion video or a jump-measuring app.'],
+ fv:['Slow and heavy to fast and springy','Where an exercise sits between heavy, slow strength and fast, elastic bounce. Jumping needs both ends. Heavy work builds the engine; springy work teaches you to use it fast.'],
+ spec:['Jump-specific','How much an exercise looks and feels like a real jump. Specific work carries over most. General work builds the base that specific work runs on. Both matter.'],
+ rotate:['Rotate in next month','Exercises with the same job. Swap one in each month so your body keeps adapting. Same role, fresh stimulus.'],
+ pairs:['Pairs well with','Exercises from a different role that complement this one in the same session or week.'],
+ block5:['Max-effort jump block','A set time of full-effort jumps with full rest between them. Every jump at 100%. Stop early if your jumps clearly get lower or slower.'],
+ warm:['Jump day warm-up','20 to 30 minutes: holds for the knees, dynamic stretches, skips and sprint drills, then jumps building from easy to 100%. Only go up if nothing hurts.'],
+ tempo:['Tempo','How long each part of a rep takes. Slow tempo, like 3 to 5 seconds down and up, keeps the weight light but the work real.'],
+ engine:['Build the engine','For jumpers whose strength is still early. Strength is the biggest, safest gain available, so lifting comes first and jumping stays at small, high-quality doses.'],
+ balanced:['Load the spring','For jumpers who are already strong and springy. They train heavy strength and fast power side by side.'],
+ spring:['Sharpen the bounce','For strong jumpers with a slow, deep jump. Small doses of depth jumps and fast drops teach them to use their strength quicker.'],
+ game:['Game days','Your games and practices count as jumping. Lift at least 4 hours before playing, or right after. Skip box jumps if you lift before playing. An extra game can replace the jump block.']
+};
+const T=(k,l)=>`<button class="t" data-k="${k}">${l}</button>`;
+
+/* ---------- exercise library ---------- */
+const ROLES={
+ str:['Max strength','Heavy, slow lifts that build the engine.'],
+ pow:['Explosive power','Moving a load fast. Turns strength into speed.'],
+ rea:['Reactive and bounce','Quick, springy jumps off the ground.'],
+ ten:['Tendon and knee health','Holds and calf work that keep knees, ankles and tendons strong.'],
+ post:['Glutes and hamstrings','The back of the legs, which powers the hip snap.'],
+ sup:['Upper body and support','Shoulders, back and core for arm swing and balance.']
+};
+const EQN={gym:'Full gym',db:'Dumbbells or a bar',bw:'Body weight, band or box'};
+const EX=[
+ ['bsq','Back squat','str','gym',15,3,'Whole-leg strength: quads, glutes and trunk. The base every jump is built on.',['Brace your middle before you go down','Sit between your heels, knees over toes','Drive up hard, chest and hips rise together'],['fsq','boxsq','tbdl'],['spn','ht','clean']],
+ ['boxsq','Box squat','str','gym',18,3,'Squat strength with a set depth. Good for learning to squat and kind to sore knees.',['Sit back to the box and stay tight','Pause a beat, do not relax','Explode up off the box'],['bsq','gob','fsq'],['boxj','rdl']],
+ ['fsq','Front squat','str','gym',18,3,'Quad-heavy squat with an upright torso, close to jump posture.',['Elbows high, bar on the shoulders','Stay tall all the way down','Push the floor away'],['bsq','boxsq','rfe'],['nord','clean']],
+ ['tbdl','Trap bar deadlift','str','gym',20,3,'Heavy hip and leg drive with less strain on the back than a straight bar.',['Hips and shoulders rise together','Push the floor, do not yank','Stand tall and squeeze your glutes'],['bsq','fsq','rfe'],['tbj','nord']],
+ ['gob','Goblet squat','str','db',22,2,'The beginner squat. Builds depth, balance and confidence before the barbell.',['Hold the weight at your chest','Elbows inside the knees at the bottom','Stand up fast'],['boxsq','rfe','step'],['dbjs','sldl']],
+ ['rfe','Rear-foot elevated split squat','str','db',25,3,'One-leg strength and balance. Fixes left-right gaps that hurt one-foot takeoffs.',['Back foot on a bench, front shin near vertical','Drop straight down','Drive through the whole front foot'],['step','gob','fsq'],['slcalf','sldl']],
+ ['step','High box step-up','str','bw',28,3,'One-leg drive through a big range. A knee-friendly way to start single-leg work.',['Whole foot on the box','Push with the top leg only','Lower slowly'],['rfe','gob'],['slcalf','boxj']],
+ ['tempo','Tempo squat','str','gym',10,2,'Light, slow squats at about 70% that keep strength and feel good without tiring you out.',['3 to 5 seconds down','3 to 5 seconds up','Smooth, never grind'],['gob','boxsq'],['bext','tib']],
+ ['clean','Hang power clean','pow','gym',60,4,'Producing force fast through hips, knees and ankles, just like a takeoff.',['Start just above the knee','Jump the bar up, shrug, fast elbows','Catch soft and quiet'],['tbj','dbjs','boxj'],['bsq','pogo']],
+ ['tbj','Trap bar jump','pow','gym',65,4,'A loaded jump. Easier to learn than a clean and very close to a real jump.',['Light load, 10 to 30% of your deadlift','Dip and jump as high as you can','Land soft and reset every rep'],['clean','dbjs'],['tbdl','spn']],
+ ['dbjs','Dumbbell jump squat','pow','db',68,4,'Jumping with light dumbbells to push power without a barbell.',['Light dumbbells at your sides','Max height every rep','Stick each landing'],['tbj','boxj'],['gob','rfe']],
+ ['boxj','Box jump','pow','bw',72,4,'Max-effort jump that lands up high, so you get the power without the landing impact.',['Pick a box you land on easily','Swing your arms, jump up, not forward','Step down, never jump down'],['dbjs','tbj','clean'],['boxsq','spn']],
+ ['mbt','Med ball scoop toss','pow','db',66,3,'Whole-body hip snap. Teaches fast extension with no impact.',['Ball low between your knees','Throw it up and back as high as you can','Let it drop, then reset'],['clean','boxj'],['ht']],
+ ['appr','Max approach jumps','rea','bw',95,5,'The real thing: full approach, full effort. The most specific jump training there is.',['Use the approach from your sport','Every rep at 100% effort','Stop when your jumps drop off'],['standj'],['depth','pogo']],
+ ['standj','Standing max jumps','rea','bw',85,4,'Max jumps from a standstill. Good when there is no room for a full approach.',['Quick dip, big arm swing','Reach as high as possible','Full rest between reps'],['appr','boxj'],['spn']],
+ ['depth','Depth jump','rea','bw',98,4,'Step off a low box and bounce straight up. Trains reactive strength. Small doses only.',['Start with a 12 inch box','Step off, do not jump off','Touch and go, as short on the ground as you can'],['drop','hurd'],['bsq','slcalf']],
+ ['drop','Drop landing','rea','bw',80,3,'Step off a box and stick the landing. Builds landing strength before depth jumps.',['Step off a low box','Land on both feet, hips back','Freeze for 2 seconds'],['depth','pogo'],['spn','nord']],
+ ['pogo','Pogo hops','rea','bw',92,3,'Small, fast, stiff hops off the ankles. Wakes up springy calves and Achilles.',['Stay on the balls of your feet','Knees almost straight','Bounce like the floor is hot'],['hurd','drop'],['slcalf','tib']],
+ ['hurd','Hurdle hops','rea','bw',94,4,'Repeated jumps over low hurdles with short ground contacts.',['Low hurdles to start','Quick off the floor','Knees up, stay tall'],['pogo','depth'],['bsq']],
+ ['spn','Spanish squat hold','ten','bw',5,2,'Band behind the knees, sit back and hold. Loads the knee tendon and often calms knee pain.',['Band behind the knees, anchored','Sit back, shins vertical','Hold at a strong but easy effort'],['wall','extiso'],['bsq','clean']],
+ ['wall','Wall sit hold','ten','bw',5,1,'A knee hold with no equipment. Same job as the Spanish squat.',['Back flat on the wall','Knees at about 90 degrees','Breathe and hold, hips level'],['spn','extiso'],['gob']],
+ ['extiso','Knee extension hold','ten','gym',5,1,'Hold the leg extension machine still at a set angle. Loads the knee tendon directly.',['Set the machine at a comfortable angle','Push and hold at about 70% effort','30 to 45 seconds'],['spn','wall'],['tempo']],
+ ['calf','Standing calf raise','ten','gym',30,3,'Strong calves and Achilles for the last push off the floor.',['Full stretch at the bottom','Rise all the way up','Pause at the top'],['slcalf'],['pogo','bsq']],
+ ['slcalf','Single-leg calf raise','ten','bw',30,3,'One-leg calf strength. Hold a dumbbell once body weight is easy.',['Stand on a step edge','Slow down, quick up','Keep the knee straight'],['calf'],['pogo','rfe']],
+ ['tib','Tibialis raise','ten','bw',30,1,'Front-of-shin strength. Protects shins and ankles from all the jumping.',['Back on a wall, heels out','Lift your toes as high as you can','Lower slowly'],['slcalf'],['pogo']],
+ ['rdl','Romanian deadlift','post','db',15,2,'Hamstrings and glutes under stretch. Protects hamstrings and powers the hip snap.',['Soft knees, push hips back','Weight slides down the thighs','Stand up by squeezing glutes'],['sldl','bext'],['bsq','ht']],
+ ['ht','Hip thrust','post','db',25,2,'Direct glute strength for a stronger hip drive at takeoff.',['Upper back on a bench','Chin tucked, ribs down','Drive hips up, squeeze for 1 second'],['bext','rdl'],['bsq','clean']],
+ ['nord','Nordic curl, assisted','post','bw',20,1,'Slow lowering for the hamstrings. One of the best hamstring-injury preventers.',['Anchor your heels','Lower as slowly as you can','Use a band or your hands to help'],['rdl','sldl'],['fsq','tbdl']],
+ ['sldl','Single-leg RDL','post','db',22,2,'One-leg hinge for hamstrings, glutes and balance.',['Keep hips square','Reach the back leg long','Slow and controlled'],['rdl','nord'],['rfe']],
+ ['bext','Back extension','post','gym',20,1,'Lower back, glutes and hamstrings. Easy on the body, good for easy days.',['Hinge at the hips','Squeeze glutes to come up','Stop at a straight line'],['ht','rdl'],['tempo']],
+ ['band','Band shoulder circuit','sup','bw',40,1,'Pull-aparts, face pulls and rotations. Keeps shoulders healthy for arm swing and hitting.',['Light band','Slow and controlled','Squeeze your shoulder blades'],['lat'],['bench','pull']],
+ ['bench','Bench press','sup','gym',20,1,'Upper-body pushing strength and muscle.',['Feet planted, shoulder blades pinned','Lower to mid chest','Press up and slightly back'],['push'],['pull']],
+ ['push','Push-up','sup','bw',30,1,'Bodyweight pushing strength. Add a pause or a backpack to progress.',['Body in a straight line','Chest to the floor','Lock out at the top'],['bench'],['row']],
+ ['pull','Pull-up','sup','bw',20,1,'Back and arm strength for arm swing and posture.',['Full hang at the bottom','Chest to the bar','Lower slowly'],['row'],['bench']],
+ ['row','Dumbbell row','sup','db',20,1,'One-arm back strength.',['Flat back, hand on a bench','Pull to your hip','Pause at the top'],['pull'],['push']],
+ ['lat','Lateral raise','sup','db',30,1,'Side shoulders for shoulder health and size.',['Light weight','Lead with your elbows','Stop at shoulder height'],['band'],['bench']],
+ ['core','Dead bug','sup','bw',20,1,'Trunk control so force from your legs is not lost through your middle.',['Low back pressed to the floor','Opposite arm and leg reach out','Breathe out as you reach'],['band'],['bsq']]
+].map(([id,n,r,eq,fv,sp,w,c,sw,pr])=>({id,n,r,eq,fv,sp,w,c,sw,pr}));
+const X=Object.fromEntries(EX.map(e=>[e.id,e]));
+const SPEC=['','General: builds the base','Mostly general','Some carry-over to jumping','Very close to a real jump','The real thing'];
+
+/* ---------- icons ---------- */
+const G={legs:'<path d="M3 12h18M6.5 7.5v9M17.5 7.5v9M4.5 9.5v5M19.5 9.5v5"/>',easy:'<path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16 8.5 11.5"/>',upper:'<path d="M9.5 10V8.5a2.5 2.5 0 0 1 5 0V10"/><circle cx="12" cy="14.5" r="4.5"/>',jump:'<path d="M12 18V5M7 10l5-5 5 5M6 20.5h12"/>',rec:'<path d="M12 5.5v13M5.5 12h13" stroke-width="3.6"/>',rest:'<path d="M15.5 4.5A7.5 7.5 0 1 0 19.5 16 6.5 6.5 0 0 1 15.5 4.5Z"/>'};
+const ic=(t,s=40)=>`<span class="ic" style="--c:var(--${t});width:${s}px;height:${s}px"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G[t]}</svg></span>`;
+const NAVI={today:'<path d="M4 9h16M8 3v4M16 3v4"/><rect x="4" y="5" width="16" height="16" rx="3"/><circle cx="12" cy="15" r="2" fill="currentColor"/>',week:'<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M4 9h16M8 3v4M16 3v4M8 13h2M14 13h2M8 17h2M14 17h2"/>',lib:'<path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 4.6l3.8-1 3.9 15.4-3.8 1z"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
+const nav=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVI[k]}</svg>`;
+const LOGO='<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M8 22l8-11 8 11" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 26h10" stroke="#ff7417" stroke-width="3.4" stroke-linecap="round"/></svg>';
+
+/* ---------- day types ---------- */
+const DT={legs:'Leg day',easy:'Easy legs',upper:'Upper body',jump:'Jump day',rec:'Recovery',rest:'Rest'};
+const DTD={legs:'Heavy lower-body day: holds, a fast lift, a main strength lift, back of legs, calves.',easy:'Light, slow squats and easy accessories. Should leave you feeling better than when you started.',upper:'Upper body and shoulder care. Doubles as active recovery for the legs.',jump:'Your one quality jump day. Long warm-up, then a timed block of max-effort jumps.',rec:'10 to 15 minutes of knee and calf holds plus mobility. Keeps tendons healthy.',rest:'Nothing planned. Sleep, eat, recover.'};
+const WAVE=[['Build','Learn the weights'],['Load','More work'],['Peak','Heaviest week'],['Deload','Back off, recover']];
+const STAGES=[['Push up hard','conc','Heavy lifts with full effort on the way up.'],['Hold strong','iso','Long, hard holds that build tendon and joint strength.'],['Lower slow','secc','Control every weight down over 3 to 5 seconds.'],['Catch fast','fecc','Drop and stop quickly, like the landing before a jump.'],['Rebound','depth','Depth jumps and quick bounces off the ground.']];
+const PROF={engine:['Build the engine','Strength first','str'],balanced:['Load the spring','Strength and power together','pow'],spring:['Sharpen the bounce','Strong, needs more bounce','rea']};
+
+/* ---------- state ---------- */
+const DEF={ft:'6',inch:'0',wt:'145',age:'20',sv:'20',av:'26',reach:'rim',foot:'two',appr:'all',style:'bounce',gym:'little',sq:'dk',jx:'none',sport:'vb',days:'6',games:['Mon','Wed'],eq:'gym',inj:['none'],pain:1};
+const KEY='updraft-proto-v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const todayIdx=(new Date().getDay()+6)%7;
+if(!S||!S.ans)S={ans:{...DEF},stage:'welcome',step:0,done:{},pain:{},wk:0,day:todayIdx,tab:'today',swap:{},lf:'all',q:''};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- onboarding ---------- */
+const STEPS=[
+ {t:'About you',d:'Sets your starting loads and tells us if you need more muscle first.',f:[{k:'h',l:'Height',type:'hgt'},{k:'wt',l:'Weight',type:'num',u:'lb'},{k:'age',l:'Age',type:'num',u:'years'}]},
+ {t:'Your jump today',d:'Your best guess is fine. You will retest every few months.',f:[
+  {k:'sv',l:'Standing vertical',term:'standing',type:'num',u:'inches',ph:'Leave blank if unsure'},
+  {k:'av',l:'Approach vertical',term:'approach',type:'num',u:'inches'},
+  {k:'reach',l:'How high can you get?',type:'seg',o:[['none','Not near the rim'],['net','Touch the net'],['rim','Touch the rim'],['grab','Grab the rim'],['dunk','Dunk']]},
+  {k:'foot',l:'Takeoff',type:'seg',o:[['two','Two feet'],['one','One foot'],['both','Both']]},
+  {k:'appr',l:'Approach length',type:'seg',o:[['short','Short','1 to 2 steps'],['mid','Medium','3 to 4 steps'],['long','Long','5 or more'],['all','All of them']]},
+  {k:'style',l:'Jump style',term:'style',type:'seg',o:[['sink','Deep sink','Dip low, big push'],['bounce','Stiff bounce','Short quick dip, springy'],['unsure','Not sure','We will treat you as in between']]}]},
+ {t:'Training background',d:'This decides whether strength or bounce comes first.',f:[
+  {k:'gym',l:'Gym experience',type:'seg',o:[['none','None'],['little','A little','Under 6 months'],['solid','Solid','6 months to 2 years'],['adv','Advanced','2+ years of steady lifting']]},
+  {k:'sq',l:'Best squat for a few good reps',term:'bw',type:'seg',o:[['dk','Not sure'],['lt1','Under body weight'],['1','1 to 1.5 × body weight'],['15','1.5 to 2 ×'],['2','2 × or more']]},
+  {k:'jx',l:'Jump training before',type:'seg',o:[['none','None'],['some','Some plyos'],['struct','A structured program']]}]},
+ {t:'Your week',d:'We fit training around your sport, not the other way round.',f:[
+  {k:'sport',l:'Main sport',type:'seg',o:[['vb','Volleyball'],['bb','Basketball'],['track','Track jumps'],['dunk','Dunking'],['other','Other']]},
+  {k:'days',l:'Training days a week',type:'seg',o:[['3','3'],['4','4'],['5','5'],['6','6']]},
+  {k:'games',l:'Days you play or practice',term:'game',type:'multi',o:DAYS.map(d=>[d,d])},
+  {k:'eq',l:'Equipment',type:'seg',o:[['gym','Full gym'],['db','Dumbbells and a bench'],['bw','Body weight and a band']]}]},
+ {t:'Aches and injuries',d:'Be honest. This changes what is safe to start with.',f:[
+  {k:'inj',l:'Anything hurting, or injured in the last year?',type:'multi',o:[['none','Nothing'],['knee','Knee or patellar tendon'],['ach','Achilles or ankle'],['back','Lower back'],['ham','Hamstring or hip'],['sho','Shoulder']]},
+  {k:'pain',l:'Pain right now',term:'pain',type:'slider'}]}
+];
+const lbl=(k,v)=>{for(const s of STEPS)for(const f of s.f)if(f.k===k&&f.o){const o=f.o.find(o=>o[0]===v);if(o)return o[1]}return v};
+
+function field(f){
+ const a=S.ans,L=f.term?T(f.term,f.l):f.l;
+ if(f.type==='hgt')return `<div class="fld"><span class="lb">${L}</span><div class="row"><label class="num"><input id="f-ft" data-f="ft" inputmode="numeric" value="${esc(a.ft)}" aria-label="Feet"><span class="mut">ft</span></label><label class="num"><input id="f-inch" data-f="inch" inputmode="numeric" value="${esc(a.inch)}" aria-label="Inches"><span class="mut">in</span></label></div></div>`;
+ if(f.type==='num')return `<div class="fld"><label for="f-${f.k}">${f.term?T(f.term,f.l):f.l}</label><div class="row"><span class="num"><input id="f-${f.k}" data-f="${f.k}" inputmode="numeric" value="${esc(a[f.k])}" placeholder="${f.ph||''}"><span class="mut">${f.u}</span></span></div></div>`;
+ if(f.type==='slider'){const p=+a.pain;return `<div class="fld"><span class="lb">${L}: <b id="pv">${p} of 10</b></span><input type="range" id="f-pain" data-f="pain" min="0" max="10" value="${p}" aria-label="Pain from 0 to 10"><div class="fvl"><span>0, none</span><span>3, stop line</span><span>10, worst</span></div></div>`}
+ const multi=f.type==='multi';
+ return `<div class="fld"><span class="lb">${L}</span><div class="seg">${f.o.map(o=>{const on=multi?a[f.k].includes(o[0]):a[f.k]===o[0];return `<button class="opt" data-o="${f.k}" data-v="${o[0]}" data-m="${multi?1:0}" aria-pressed="${on}">${o[1]}${o[2]?`<small>${o[2]}</small>`:''}</button>`}).join('')}</div></div>`;
+}
+
+function welcome(){
+ // vane tester drawing: stack of vanes, the swatted ones swing aside, the new best in orange
+ let v='';const best=8;
+ for(let i=0;i<19;i++){const y=34+i*13;const sw=i>best,wd=i===best?150:sw?38+((i*53)%70):150;const fill=i===best?'#ff7417':(sw?'#8fa2ff':'#ffffff');
+  v+=`<rect x="92" y="${y}" width="${wd}" height="8" rx="4" fill="${fill}"/>`;}
+ let ticks='';for(let i=0;i<19;i+=2){const y=38+i*13;ticks+=`<path d="M326 ${y}h${i%4?10:18}" stroke="#fff" stroke-width="2" opacity=".75"/>`}
+ let arc='';for(let i=0;i<10;i++){const t=i/9;const x=300-t*36,y=300-t*(300-60-best*13)-Math.sin(t*Math.PI)*6;arc+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(2+t*3).toFixed(1)}" fill="#fff" opacity="${(0.25+t*0.6).toFixed(2)}"/>`}
+ return `<div class="hero"><div class="logo">${LOGO.replace('currentColor','#ffffff').replace('stroke="#fff"','stroke="#1c33ee"')}Updraft</div>
+ <svg viewBox="0 0 360 300" role="img" aria-label="A jump-reach tester: a stack of vanes on a pole, with the vanes below the new best swatted aside">
+  <rect x="80" y="20" width="12" height="290" rx="4" fill="#0f1fa8"/><rect x="74" y="20" width="24" height="10" rx="3" fill="#0f1fa8"/>
+  ${v}${ticks}${arc}
+  <text x="250" y="${best*13+43}" fill="#fff" font-size="16" font-family="Barlow Semi Condensed" font-weight="700">New best</text>
+ </svg></div>
+ <div class="wel"><h1>A jump plan built from your answers</h1>
+ <p class="mut">Five quick questions. You get a starting profile, a 4-week block, and a library of exercises that explains what each one does.</p>
+ <button class="btn" data-go="ob">Set up my plan</button>
+ <p class="proto">Prototype. Sample answers are filled in so you can click straight through.</p></div>`;
+}
+
+function onboard(){
+ const st=STEPS[S.step],n=STEPS.length;
+ return `<div class="obh"><button class="back" data-go="obback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="prog"><span class="small mut"><b>Step ${S.step+1} of ${n}</b> · ${st.t}</span><div class="bar"><i style="width:${(S.step+1)/n*100}%"></i></div></div></div>
+ <div class="obb"><div style="display:grid;gap:6px"><h1>${st.t}</h1><p class="mut">${st.d}</p></div>${st.f.map(field).join('')}
+ ${S.step===4?`<div id="painw">${painNote(+S.ans.pain)}</div>`:''}</div>
+ <div class="foot"><button class="btn" data-go="obnext">${S.step===n-1?'See my plan':'Next'}</button></div>`;
+}
+const painNote=p=>p>=3?`<div class="warn"><b>Pain is at ${p} of 10.</b> That is at or over the stop line. Your plan will start with holds and recovery work only, and we suggest getting it checked by a physio or doctor.</div>`:`<div class="note">Under 3 of 10 is fine to train. You will check in each morning.</div>`;
+
+/* ---------- profile + plan engine ---------- */
+function profile(a){
+ const h=(+a.ft||0)*12+(+a.inch||0),w=+a.wt||0;
+ const bmi=h&&w?w/(h*h)*703:22;
+ const sl={lt1:1,'1':2,'15':3,'2':4}[a.sq]||{none:1,little:2,solid:3,adv:3}[a.gym];
+ const inj=a.inj.filter(x=>x!=='none'),hurt=+a.pain>=3,care=inj.length>0||hurt;
+ const key=sl<=2?'engine':(a.style==='bounce'?'balanced':'spring');
+ const lvl=sl>=3?'exp':'new';
+ const why=[];
+ if(key==='engine'){why.push(a.sq==='dk'?`You are newer to lifting (${lbl('gym',a.gym).toLowerCase()}). Strength is the biggest, safest gain you have available right now.`:`Your squat is ${lbl('sq',a.sq).toLowerCase()}. Getting stronger is the biggest, safest gain you have available right now.`);
+  why.push(a.style==='bounce'?'You are a stiff-bounce jumper, so your springs already work. They need a bigger engine behind them.':'Jumping stays in small, high-quality doses while your strength catches up.');}
+ if(key==='balanced')why.push('You are strong and already springy, so you train heavy strength and fast power side by side.');
+ if(key==='spring')why.push('You are strong, but your jump is deep and slow. Small doses of depth jumps teach you to use that strength faster.');
+ const notes=[];
+ if(bmi<20)notes.push(`You are light for your height. Eat to gain about a quarter to half a pound a week, with about ${w} g of protein a day (1 g per pound).`);
+ if(care)notes.push(hurt?'Pain is at or over 3 of 10, so your first week is holds and recovery only. Get it checked before you load it.':`Because of your ${inj.map(i=>lbl('inj',i).toLowerCase()).join(' and ')}, depth jumps are off this block, you get extra holds, and the pain rule applies to every session.`);
+ if(+a.age&&+a.age<16)notes.push('Under 16: keep loads light, focus on technique, and keep playing lots of sport.');
+ if(a.games.length)notes.push(`Games or practice on ${a.games.join(', ')} count as jumping. Lift at least 4 hours before playing, or right after.`);
+ return {key,lvl,why,notes,care,hurt,stage:key==='engine'?0:key==='balanced'?1:3,bmi};
+}
+const AV={gym:['gym','db','bw'],db:['db','bw'],bw:['bw']};
+const DOSE={
+ main:{new:[[3,'3 × 8','Leave 3 in the tank','tank'],[4,'4 × 6','Leave 2 in the tank','tank'],[4,'4 × 5','Leave 1 to 2 in the tank','tank'],[2,'2 × 5','Week 3 weight, half the work','deload']],exp:[[5,'5 × 6','Build up to 75%','pct'],[7,'7 × 5','Build up to 80%','pct'],[7,'7 × 4','Build up to 85%','pct'],[3,'3 × 4','Keep 85%, half the work','deload']]},
+ pow:{new:[[3,'3 × 3','Max effort, full rest'],[4,'4 × 3','Max effort, full rest'],[4,'4 × 3','Max effort, full rest'],[2,'2 × 3','Crisp and fast']],exp:[[4,'4 × 3','Max effort, full rest'],[5,'5 × 3','Max effort, full rest'],[5,'5 × 2','Max effort, full rest'],[3,'3 × 2','Crisp and fast']]},
+ iso:[[3,'3 × 30 s','About 70% effort','iso'],[4,'4 × 30 s','About 70% effort','iso'],[4,'4 × 45 s','About 70% effort','iso'],[3,'3 × 30 s','About 70% effort','iso']],
+ acc:[[3,'3 × 10','Smooth reps'],[3,'3 × 8','Smooth reps'],[3,'3 × 6','Smooth reps'],[2,'2 × 6','Easy']],
+ calf:[[3,'3 × 12','Pause at the top'],[3,'3 × 10','Pause at the top'],[4,'4 × 8','Pause at the top'],[2,'2 × 8','Easy']],
+ up:[[3,'3 × 8','Leave 2 in the tank','tank'],[4,'4 × 6','Leave 2 in the tank','tank'],[4,'4 × 5','Leave 1 to 2 in the tank','tank'],[2,'2 × 5','Easy']],
+ circ:[[2,'2 rounds','Light band, slow']],
+ tempo:[[2,'2 × 8','About 70%, 3 to 5 s down and up','tempo'],[3,'3 × 6','About 70%, 3 to 5 s down and up','tempo'],[3,'3 × 6','About 70%, 3 to 5 s down and up','tempo'],[2,'2 × 6','About 70%, slow','tempo']],
+ easy:[[2,'2 × 10','Easy']],
+ depth:[[3,'3 × 3 from 12 in','Short ground contact','rsi'],[3,'3 × 4 from 12 in','Short ground contact','rsi'],[4,'4 × 3 from 12 in','Short ground contact','rsi'],[2,'2 × 3 from 12 in','Crisp','rsi']],
+ pogo:[[2,'2 × 10','Low and fast'],[3,'3 × 10','Low and fast'],[3,'3 × 12','Low and fast'],[2,'2 × 10','Easy']],
+ drop:[[3,'3 × 3','Stick it for 2 s'],[3,'3 × 4','Stick it for 2 s'],[3,'3 × 4','Stick it for 2 s'],[2,'2 × 3','Easy']],
+ hold:[[3,'3 × 30 to 45 s','Strong but easy','iso']],
+ chold:[[3,'3 × 30 s','Hold at the top','iso']]
+};
+const pickDose=(t,w,lvl)=>{const d=DOSE[t];const arr=Array.isArray(d)?d:d[lvl];return arr[Math.min(w,arr.length-1)]};
+const BLOCK={new:[5,8,10,5],exp:[5,10,15,5]};
+const SCHED={'3':['L1','R','L2','R','X','J','X'],'4':['L1','UP','L2','R','X','J','R'],'5':['L1','UP','L2','R','EZ','J','X'],'6':['L1','UP','L2','UP2','EZ','J','R']};
+function slots(k,p){
+ const e=p.key;
+ const pw=e==='engine'?['boxj','dbjs']:e==='spring'?['clean','dbjs','boxj']:['tbj','dbjs','boxj'];
+ const pw2=e==='engine'?['dbjs','mbt','boxj']:['clean','tbj','dbjs','boxj'];
+ const main1=e==='engine'?['boxsq','gob','step']:['bsq','gob','rfe'];
+ const main2=e==='engine'?['tbdl','gob','step']:['fsq','tbdl','rfe'];
+ const reac=p.care?['drop']:e==='spring'?['depth']:['pogo'];
+ return {
+  L1:{n:'Leg day 1',t:'legs',m:60,s:[[['spn','wall'],'iso'],[pw,'pow'],[main1,'main'],[['ht','rdl'],'acc'],[['calf','slcalf'],'calf']]},
+  L2:{n:'Leg day 2',t:'legs',m:60,s:[[['extiso','spn','wall'],'iso'],[pw2,'pow'],[main2,'main'],[['nord'],'acc'],[['slcalf'],'calf']]},
+  UP:{n:'Upper body',t:'upper',m:45,s:[[['band'],'circ'],[['bench','push'],'up'],[['pull'],'up'],[['row','pull'],'acc'],[['lat','band'],'acc']]},
+  UP2:{n:'Upper body 2',t:'upper',m:40,s:[[['band'],'circ'],[['push'],'up'],[['row','pull'],'up'],[['core'],'acc']]},
+  EZ:{n:'Easy legs',t:'easy',m:35,s:[[['tempo','gob','wall'],'tempo'],[['bext','ht','rdl'],'easy'],[['tib'],'easy']]},
+  J:{n:'Jump day',t:'jump',m:55,s:[['warm','warm'],[['appr'],'block'],[reac,reac[0]==='depth'?'depth':reac[0]]]},
+  R:{n:'Recovery',t:'rec',m:15,s:[[p.care?['spn','wall']:['spn','wall'],'hold'],[['slcalf'],'chold'],['mob','mob']]},
+  X:{n:'Rest',t:'rest',m:0,s:[]}
+ }[k];
+}
+function plan(a,p){
+ const av=AV[a.eq],sched=SCHED[a.days]||SCHED['4'];
+ return [0,1,2,3].map(w=>sched.map((k0,d)=>{
+  let k=k0;
+  if(w===3&&(k==='UP'||k==='UP2'))k='R';          // deload drops the general days
+  if(p.hurt&&w===0&&k!=='X')k='R';                  // pain at or over 3: holds only to start
+  const sl=slots(k,p);
+  const ex=sl.s.map(([c,type],i)=>{
+   if(type==='warm')return {id:null,name:'Warm-up',type,sets:1,dose:'20 to 30 min',note:'Holds, stretches, skips, then jumps building to 100%',k:'warm'};
+   if(type==='mob')return {id:null,name:'Mobility',type,sets:1,dose:'10 min',note:'Hips, ankles, upper back',k:null};
+   const sk=`${k}-${i}`;
+   let id=S.swap[sk]&&X[S.swap[sk]]?S.swap[sk]:(c.find(x=>av.includes(X[x].eq))||c[c.length-1]);
+   if(type==='block'){const m=BLOCK[p.lvl][w]*(p.care?0.6:1)|0||3;return {id,type,sets:1,dose:`${m} min block`,note:'Every jump at 100%. Stop when quality drops.',k:'block5',min:m,sk}}
+   const [n,dl,nt,tk]=pickDose(type,w,p.lvl);
+   return {id,type,sets:n,dose:dl,note:nt,k:tk,sk,cand:c};
+  });
+  return {key:k,name:sl.n,t:sl.t,min:w===3?Math.round(sl.m*0.7):sl.m,ex,game:a.games.includes(DAYS[d])};
+ }));
+}
+
+/* ---------- app views ---------- */
+let P,PL;
+const recompute=()=>{P=profile(S.ans);PL=plan(S.ans,P)};
+const setsOf=day=>day.ex.reduce((s,e)=>s+e.sets,0);
+const doneOf=(w,d,day)=>day.ex.reduce((s,e,i)=>s+(S.done[`${w}-${d}-${i}`]||[]).filter(Boolean).length,0);
+
+function phase(){
+ const st=STAGES[P.stage];
+ return `<section class="phase" aria-label="Where you are in your plan">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap"><span class="small" style="opacity:.85">${T('block','Block 1')} · Week ${S.wk+1} of 4</span><span class="small" style="opacity:.85">${PROF[P.key][0]}</span></div>
+  <div><h2>${WAVE[S.wk][0]} week</h2><p style="opacity:.9">${S.wk===3?T('deload','Deload')+': half the work, same weights':WAVE[S.wk][1]}. ${T('focus','Month focus')}: ${T(st[1],st[0])}</p></div>
+  <div class="waves">${WAVE.map((x,i)=>`<button class="wv ${i===S.wk?'on':i<S.wk?'past':''}" data-wk="${i}" aria-label="Week ${i+1}, ${x[0]}"><i></i>${x[0]}</button>`).join('')}</div></section>`;
+}
+function strip(){
+ return `<div class="strip" role="group" aria-label="Days this week">${PL[S.wk].map((d,i)=>`<button class="sd" data-day="${i}" aria-pressed="${i===S.day}" aria-label="${DAYS[i]}, ${d.name}">${S.wk===0&&i===todayIdx?'<span class="td">Today</span>':''}${ic(d.t,34)}${DAYS[i]}<span class="g">${d.game?'Game':'&nbsp;'}</span></button>`).join('')}</div>`;
+}
+function exRow(e,i,day){
+ const w=S.wk,d=S.day,dk=`${w}-${d}-${i}`,arr=S.done[dk]||[];
+ const x=e.id?X[e.id]:null,role=x?x.r:(e.type==='warm'?'jump':'rec');
+ const name=x?`<button class="exn" data-x="${x.id}"><span class="dot ${x.r}" style="--c:var(--${x.r})"></span>${x.n}</button>`:`<span class="exn"><span class="dot" style="--c:var(--${role})"></span>${e.k?T(e.k,e.name):e.name}</span>`;
+ const alts=x&&e.cand?[...new Set([...e.cand,...x.sw])].filter(id=>id!==x.id&&X[id]&&X[id].r===x.r&&AV[S.ans.eq].includes(X[id].eq)):[];
+ const note=e.k&&x?noteTerm(e.note,e.k):esc(e.note);
+ const c=x?`var(--${x.r})`:`var(--${role})`;
+ let body=`<div class="sets" style="--c:${c}">${Array.from({length:e.sets},(_,j)=>`<button class="set" data-set="${dk}" data-j="${j}" aria-pressed="${!!arr[j]}" aria-label="Set ${j+1}${arr[j]?', done':''}">${arr[j]?'✓':j+1}</button>`).join('')}</div>`;
+ if(e.type==='block')body=`<div class="timer"><output id="tmr">${fmt(TM.left??e.min*60)}</output><button class="tb" data-tm="go" data-min="${e.min}">${TM.run?'Pause':'Start'}</button><button class="tb g" data-tm="reset" data-min="${e.min}">Reset</button><button class="set" data-set="${dk}" data-j="0" aria-pressed="${!!arr[0]}" aria-label="Mark block done" style="--c:var(--jump)">${arr[0]?'✓':'1'}</button></div>`;
+ return `<div class="ex"><div class="exh">${name}${alts.length?`<button class="swap" data-swap="${e.sk}" data-alts="${alts.join(',')}" aria-label="Swap ${x.n} for another exercise with the same job">Swap</button>`:''}</div>
+  <p class="dose"><b>${e.type==='block'?T('block5',e.dose):esc(e.dose)}</b> · ${note}</p>${body}</div>`;
+}
+const noteTerm=(n,k)=>{const m={tank:/in the tank/,pct:/\d+%/,deload:/half the work/,iso:/70% effort/,tempo:/3 to 5 s down and up|slow/,rsi:/Short ground contact|Crisp/};const r=m[k];return r&&r.test(n)?esc(n).replace(r,s=>T(k,s)):esc(n)};
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.max(0,s)%60).padStart(2,'0')}`;
+const TM={left:null,run:false,id:0};
+
+function todayView(){
+ const day=PL[S.wk][S.day],pk=`${S.wk}-${S.day}`,pain=S.pain[pk]??0;
+ const tot=setsOf(day),dn=doneOf(S.wk,S.day,day);
+ let h=phase()+strip();
+ h+=`<section class="card" aria-label="Morning check-in"><div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><h3>Pain this morning</h3><b id="mp">${pain} of 10</b></div>
+  <input type="range" id="mpain" min="0" max="10" value="${pain}" aria-label="Pain this morning from 0 to 10">
+  <div id="mpn">${pain>=3?`<div class="warn"><b>At or over the stop line.</b> Skip jumping and heavy lifts today. Do the recovery holds instead. ${T('pain','The pain rule')}</div>`:`<p class="small mut">0 to 2: train as planned. 3 or more: stop and back off. ${T('pain','Why')}</p>`}</div></section>`;
+ h+=`<section class="card" aria-label="Today's session"><div class="dayh">${ic(day.t,52)}<div style="flex:1"><p class="small mut">${DAYS[S.day]} · ${DT[day.t]}${day.min?` · about ${day.min} min`:''}</p><h2>${day.name}</h2></div></div>
+  ${day.game?`<div class="note"><b>Game day.</b> Lift at least 4 hours before playing, or right after. ${T('game','More')}</div>`:''}
+  ${tot?`<div class="done" style="--c:var(--${day.t})"><div style="display:flex;justify-content:space-between"><b>Sets done ${dn} of ${tot}</b><span class="mut small">${Math.round(dn/tot*100)}%</span></div><div class="bar"><i style="width:${dn/tot*100}%"></i></div></div>`:''}
+  ${day.ex.length?`<div>${day.ex.map((e,i)=>exRow(e,i,day)).join('')}</div>`:`<p class="mut">${DTD.rest}</p>`}
+ </section>`;
+ return h;
+}
+
+function weekView(){
+ const tots=PL.map(w=>w.reduce((s,d)=>s+setsOf(d),0)),mx=Math.max(...tots);
+ const st=P.stage;
+ return `<div class="pad" style="display:grid;gap:4px"><h1>Your block</h1><p class="mut">${T('block','Block 1')} of your first year. Judge progress over 6 to 12 months, not weeks.</p></div>
+ <div class="wk" role="group" aria-label="Pick a week">${WAVE.map((x,i)=>`<button data-wk="${i}" aria-pressed="${i===S.wk}">Week ${i+1}<small>${x[0]}</small></button>`).join('')}</div>
+ <section class="card"><h3>Work per week</h3><p class="small mut">Total sets. Three weeks build, then a ${T('deload','deload')}.</p>
+  <div class="vol">${tots.map((t,i)=>`<div class="${i===S.wk?'on':''}"><b>${t}</b><i style="height:${t/mx*80}px"></i>${WAVE[i][0]}</div>`).join('')}</div></section>
+ <section class="card"><h3>Week ${S.wk+1}: ${WAVE[S.wk][0]}</h3><div class="dl">${PL[S.wk].map((d,i)=>`<button class="dr" data-open="${i}">${ic(d.t,40)}<span class="nm"><b>${DAYS[i]} · ${d.name}</b><small>${d.ex.length?`${setsOf(d)} sets · about ${d.min} min`:'Nothing planned'}</small></span>${d.game?'<span class="gb">Game</span>':''}</button>`).join('')}</div></section>
+ <section class="card"><h3>Your months ahead</h3><p class="small mut">One ${T('focus','focus')} per month, slow and heavy first, fast and springy later.</p>
+  <ol class="road">${STAGES.map((s,i)=>{const m=i-st;return `<li class="${i===st?'on':i<st?'off':''}"><span class="n">${i+1}</span><div><b>${i===st?'Now: ':m>0?`Month ${m+1}: `:'Covered by your training history: '}${T(s[1],s[0])}</b><p class="small mut">${s[2]}</p></div></li>`}).join('')}</ol>
+  <p class="small mut">After that, the cycle repeats with heavier numbers. Retest your jump every few months.</p></section>`;
+}
+
+function libView(){
+ const q=S.q.toLowerCase(),f=S.lf;
+ const list=EX.filter(e=>(f==='all'||e.r===f)&&(!q||(e.n+' '+e.w+' '+ROLES[e.r][0]).toLowerCase().includes(q)));
+ return `<div class="pad" style="display:grid;gap:4px"><h1>Exercise library</h1><p class="mut">${EX.length} exercises, colored by the job they do. Tap one for cues and swaps.</p></div>
+ <label class="srch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search exercises" value="${esc(S.q)}" aria-label="Search exercises"></label>
+ <div class="filt" role="group" aria-label="Filter by role"><button data-lf="all" aria-pressed="${f==='all'}">All</button>${Object.entries(ROLES).map(([k,r])=>`<button data-lf="${k}" aria-pressed="${f===k}"><span class="dot" style="--c:var(--${k})"></span>${r[0]}</button>`).join('')}</div>
+ <div class="lib">${list.map(e=>`<button class="lc" data-x="${e.id}"><span class="h"><b>${e.n}</b><span class="chip ${e.r}" style="--c:var(--${e.r})">${ROLES[e.r][0]}</span></span><span class="small mut">${e.w}</span>
+  <span class="fv"><span class="fvb"><i style="left:${e.fv}%"></i></span><span class="fvl"><span>Slow and heavy</span><span>Fast and springy</span></span></span>
+  <span class="meta"><span class="spd" aria-label="Jump-specific ${e.sp} of 5">Jump-specific ${dots(e.sp)}</span><span>${EQN[e.eq]}</span></span></button>`).join('')||'<p class="mut">No exercises match.</p>'}</div>`;
+}
+const dots=n=>[1,2,3,4,5].map(i=>`<i class="${i<=n?'f':''}"></i>`).join('');
+
+function meView(){
+ const pr=PROF[P.key],a=S.ans;
+ return `<div class="pad"><h1>Your profile</h1></div>
+ <section class="pcard ${pr[2]}" style="--c:var(--${pr[2]});margin:0 18px"><span class="small" style="opacity:.85">Starting profile</span><h2>${T(P.key,pr[0])}</h2><p>${pr[1]}</p></section>
+ <section class="card"><h3>Why this plan</h3><ul class="why">${P.why.concat(P.notes).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
+ <section class="card"><h3>Three rules that never change</h3><ul class="why">
+  <li><span>${T('load','Load management')} comes first. Add a little each week, never a lot.</span></li>
+  <li><span>${T('pain','Pain rule')}: check every morning, stop at 3 of 10.</span></li>
+  <li><span>Every 4th week is a ${T('deload','deload')}. One quality jump day a week.</span></li></ul></section>
+ <section class="card"><h3>Your answers</h3><p class="small mut">${esc(a.ft)}' ${esc(a.inch)}" · ${esc(a.wt)} lb · ${esc(a.age)} yrs · approach ${esc(a.av)} in · ${lbl('style',a.style)} · ${lbl('sport',a.sport)} · ${esc(a.days)} days · ${lbl('eq',a.eq)}</p>
+  <button class="btn ghost" data-go="redo">Change my answers</button><button class="btn ghost" data-go="reset">Start over</button></section>
+ <p class="proto">Built on publicly shared principles from elite jump coaching. General guidance, not medical advice.</p>`;
+}
+
+function shell(){
+ const tabs=[['today','Today'],['week','Week'],['lib','Library'],['me','Profile']];
+ const v={today:todayView,week:weekView,lib:libView,me:meView}[S.tab]();
+ return `<header class="top"><span class="logo">${LOGO}Updraft</span><button class="kbtn" data-go="key" aria-label="Open color and icon key"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" fill="var(--legs)"/><rect x="13" y="3" width="8" height="8" rx="2" fill="var(--jump)"/><rect x="3" y="13" width="8" height="8" rx="2" fill="var(--rec)"/><rect x="13" y="13" width="8" height="8" rx="2" fill="var(--upper)"/></svg>Key</button></header>
+ <main class="views">${v}</main>
+ <nav class="tabs" aria-label="Main">${tabs.map(([k,l])=>`<button data-tab="${k}" aria-current="${S.tab===k?'page':'false'}">${nav(k)}${l}</button>`).join('')}</nav>`;
+}
+
+function result(){
+ const pr=PROF[P.key],w0=PL[0];
+ return `<div class="obh"><button class="back" data-go="obback" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="prog"><span class="small mut"><b>Your plan is ready</b></span><div class="bar"><i style="width:100%"></i></div></div></div>
+ <div class="obb">
+  <section class="pcard ${pr[2]}" style="--c:var(--${pr[2]})"><span class="small" style="opacity:.85">Your starting profile</span><h1>${pr[0]}</h1><p>${pr[1]}. ${T(P.key,'What this means')}</p></section>
+  <ul class="why">${P.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  ${P.notes.length?`<div class="note"><ul class="why">${P.notes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+  <div class="fld"><span class="lb">Month 1 ${T('focus','focus')}: ${T(STAGES[P.stage][1],STAGES[P.stage][0])}</span><p class="mut">${STAGES[P.stage][2]}</p></div>
+  <div class="fld"><span class="lb">Your week</span><div class="strip" style="padding:0">${w0.map((d,i)=>`<div class="sd">${ic(d.t,34)}${DAYS[i]}<span class="g">${d.game?'Game':'&nbsp;'}</span></div>`).join('')}</div>
+   <p class="small mut">${[...new Set(w0.map(d=>d.t))].map(t=>DT[t]).join(' · ')}</p></div>
+  <div class="fld"><span class="lb">4-week wave</span><div class="vol" style="height:90px">${PL.map((w,i)=>{const t=w.reduce((s,d)=>s+setsOf(d),0),mx=Math.max(...PL.map(w=>w.reduce((s,d)=>s+setsOf(d),0)));return `<div class="on"><i style="height:${t/mx*56}px"></i>${WAVE[i][0]}</div>`}).join('')}</div></div>
+ </div>
+ <div class="foot"><button class="btn" data-go="start">Start block 1</button></div>`;
+}
+
+function keySheet(){
+ return `<div class="grab"></div><div class="ph"><h2>Key</h2><button class="x" data-go="close" aria-label="Close">×</button></div>
+ <div class="sec"><h3>Day types</h3><div class="key">${Object.keys(DT).map(t=>`<div>${ic(t,40)}<span><b>${DT[t]}</b><br><span class="small mut">${DTD[t]}</span></span></div>`).join('')}</div></div>
+ <div class="sec"><h3>Exercise colors: what the exercise does</h3><div class="key">${Object.entries(ROLES).map(([k,r])=>`<div><span class="dot" style="--c:var(--${k});width:20px;height:20px"></span><span><b>${r[0]}</b><br><span class="small mut">${r[1]}</span></span></div>`).join('')}</div></div>
+ <div class="sec"><h3>Scales on each exercise</h3>
+  <div class="fv"><span class="fvb"><i style="left:30%"></i></span><span class="fvl"><span>Slow and heavy</span><span>Fast and springy</span></span></div><p class="small">${T('fv','What this scale means')}</p>
+  <div class="spd">${dots(3)}<span class="small" style="margin-left:6px">${T('spec','Jump-specific, 1 to 5')}</span></div></div>
+ <div class="sec"><h3>Other marks</h3><div class="key"><div><span class="gb">Game</span><span class="small">You play or practice that day. ${T('game','What changes')}</span></div><div><span class="set" style="--c:var(--legs);background:var(--legs);border-color:var(--legs);color:#fff">✓</span><span class="small">A set you finished. Tap a numbered circle to tick it off.</span></div><div><span class="t" style="pointer-events:none">Dotted words</span><span class="small">Tap for a plain explanation.</span></div></div></div>`;
+}
+function termSheet(k){const t=TERMS[k];return `<div class="grab"></div><div class="ph"><h2>${t[0]}</h2><button class="x" data-go="close" aria-label="Close">×</button></div><p style="font-size:17px">${t[1]}</p>`}
+function exSheet(id){
+ const e=X[id],sw=e.sw.filter(x=>X[x]),pr=e.pr.filter(x=>X[x]);
+ const lk=ids=>`<div class="lk">${ids.map(x=>`<button data-x="${x}"><span class="dot" style="--c:var(--${X[x].r})"></span>${X[x].n}</button>`).join('')}</div>`;
+ return `<div class="grab"></div><div class="ph"><div style="display:grid;gap:8px"><h2>${e.n}</h2><span><span class="chip ${e.r}" style="--c:var(--${e.r})">${ROLES[e.r][0]}</span></span></div><button class="x" data-go="close" aria-label="Close">×</button></div>
+ <div class="sec"><h3>What it trains</h3><p>${e.w}</p></div>
+ <div class="sec"><h3>${T('fv','Where it sits')}</h3><div class="fv"><span class="fvb"><i style="left:${e.fv}%"></i></span><span class="fvl"><span>Slow and heavy</span><span>Fast and springy</span></span></div></div>
+ <div class="sec"><h3>${T('spec','How jump-specific')}</h3><div class="spd">${dots(e.sp)}<span class="small" style="margin-left:8px"><b>${e.sp} of 5</b> · ${SPEC[e.sp]}</span></div></div>
+ <div class="sec"><h3>Cues</h3><ol class="cues">${e.c.map(c=>`<li>${c}</li>`).join('')}</ol></div>
+ ${sw.length?`<div class="sec"><h3>${T('rotate','Same job, rotate in next month')}</h3>${lk(sw)}</div>`:''}
+ ${pr.length?`<div class="sec"><h3>${T('pairs','Pairs well with')}</h3>${lk(pr)}</div>`:''}
+ <p class="small mut">Equipment: ${EQN[e.eq]}</p>`;
+}
+let lastFocus=null;
+function openSheet(html){lastFocus=document.activeElement;$('#pan').innerHTML=html;$('#sheet').classList.add('open');$('#pan').scrollTop=0;$('#pan .x')?.focus()}
+function closeSheet(){$('#sheet').classList.remove('open');lastFocus?.focus?.()}
+
+function render(){
+ const app=$('#app');
+ if(S.stage==='welcome')app.innerHTML=welcome();
+ else if(S.stage==='ob')app.innerHTML=onboard();
+ else{recompute();app.innerHTML=S.stage==='result'?result():shell()}
+ save();
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b){if(ev.target.id==='sheet')closeSheet();return}
+ const d=b.dataset;
+ if(d.k){ev.preventDefault();openSheet(termSheet(d.k));return}
+ if(d.x){openSheet(exSheet(d.x));return}
+ if(d.o){const a=S.ans;if(d.m==='1'){let arr=a[d.o].slice();if(d.v==='none')arr=['none'];else{arr=arr.filter(x=>x!=='none');arr=arr.includes(d.v)?arr.filter(x=>x!==d.v):[...arr,d.v];if(d.o==='inj'&&!arr.length)arr=['none']}a[d.o]=arr}else a[d.o]=d.v;
+  for(const o of document.querySelectorAll(`[data-o="${d.o}"]`))o.setAttribute('aria-pressed',d.m==='1'?a[d.o].includes(o.dataset.v):a[d.o]===o.dataset.v);save();return}
+ if(d.go){const g=d.go;
+  if(g==='ob'){S.stage='ob';S.step=0}
+  else if(g==='obnext'){if(S.step<STEPS.length-1)S.step++;else S.stage='result';window.scrollTo(0,0)}
+  else if(g==='obback'){if(S.stage==='result'){S.stage='ob';S.step=STEPS.length-1}else if(S.step>0)S.step--;else S.stage='welcome'}
+  else if(g==='start'){S.stage='app';S.tab='today';S.wk=0;S.day=todayIdx;window.scrollTo(0,0)}
+  else if(g==='redo'){S.stage='ob';S.step=0}
+  else if(g==='reset'){S={ans:{...DEF},stage:'welcome',step:0,done:{},pain:{},wk:0,day:todayIdx,tab:'today',swap:{},lf:'all',q:''}}
+  else if(g==='key'){openSheet(keySheet());return}
+  else if(g==='close'){closeSheet();return}
+  render();return}
+ if(d.tab){S.tab=d.tab;closeSheet();render();window.scrollTo(0,0);return}
+ if(d.wk!==undefined){S.wk=+d.wk;stopT();render();return}
+ if(d.day!==undefined){S.day=+d.day;stopT();render();return}
+ if(d.open!==undefined){S.day=+d.open;S.tab='today';stopT();render();window.scrollTo(0,0);return}
+ if(d.set){const arr=S.done[d.set]||[];arr[+d.j]=!arr[+d.j];S.done[d.set]=arr;render();return}
+ if(d.swap){const alts=d.alts.split(','),cur=S.swap[d.swap];const i=cur?alts.indexOf(cur):-1;S.swap[d.swap]=alts[(i+1)%alts.length];render();return}
+ if(d.lf){S.lf=d.lf;render();return}
+ if(d.tm){if(d.tm==='reset'){stopT();TM.left=+d.min*60;render();return}
+  if(TM.run){stopT();render();return}
+  if(TM.left==null||TM.left<=0)TM.left=+d.min*60;TM.run=true;
+  TM.id=setInterval(()=>{TM.left--;const o=$('#tmr');if(o)o.textContent=fmt(TM.left);if(TM.left<=0){stopT();render()}},1000);render();return}
+});
+function stopT(){clearInterval(TM.id);TM.run=false}
+document.addEventListener('input',ev=>{
+ const t=ev.target;
+ if(t.dataset.f){S.ans[t.dataset.f]=t.type==='range'?+t.value:t.value.replace(/[^\d.]/g,'');if(t.type!=='range'&&t.value!==S.ans[t.dataset.f])t.value=S.ans[t.dataset.f];
+  if(t.id==='f-pain'){$('#pv').textContent=`${t.value} of 10`;$('#painw').innerHTML=painNote(+t.value)}save();return}
+ if(t.id==='mpain'){const pk=`${S.wk}-${S.day}`;S.pain[pk]=+t.value;$('#mp').textContent=`${t.value} of 10`;
+  $('#mpn').innerHTML=+t.value>=3?`<div class="warn"><b>At or over the stop line.</b> Skip jumping and heavy lifts today. Do the recovery holds instead. ${T('pain','The pain rule')}</div>`:`<p class="small mut">0 to 2: train as planned. 3 or more: stop and back off. ${T('pain','Why')}</p>`;save();return}
+ if(t.id==='q'){S.q=t.value;const pos=t.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSheet()});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
