@@ -523,6 +523,7 @@ function meView(){
   <button class="btn ghost" data-go="redo">Change my answers</button></section>
  ${S.no.length?`<section class="card"><h3>Not at my gym</h3><p class="small mut">Hidden from your plan. Tap one to bring it back.</p><div class="lk">${S.no.map(id=>`<button data-restore="${id}"><span class="dot" style="--c:var(--${X[id].r})"></span>${X[id].n} <span aria-hidden="true">↺</span></button>`).join('')}</div></section>`:''}
  <section class="card"><button class="btn ghost" data-go="reset">Start over</button></section>
+ <p class="proto">App version 4 (Dec 16): swap picker, machine exercises.</p>
  <p class="proto">Built on publicly shared principles from elite jump coaching. General guidance, not medical advice.</p>`;
 }
 
@@ -642,7 +643,7 @@ document.addEventListener('input',ev=>{
 });
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeSheet()});
 render();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 }
 </script>
 </body>
