@@ -205,7 +205,10 @@ const TERMS={
  spec:['Jump-specific','How much an exercise looks and feels like a real jump. Specific work carries over most. General work builds the base that specific work runs on. Both matter.'],
  rotate:['Rotate in next month','Exercises with the same job. Swap one in each month so your body keeps adapting. Same role, fresh stimulus.'],
  pairs:['Pairs well with','Exercises from a different role that complement this one in the same session or week.'],
- block5:['Max-effort jump block','A set time of full-effort jumps with full rest between them. Every jump at 100%. Stop early if your jumps clearly get lower or slower.'],
+ block5:['Max-effort jump block','A set time of full-effort jumps with full rest between them. Every jump at 100%, with full rest between jumps. Note your best touch of the day. Stop when 2 to 3 jumps in a row land about 5 to 10% under it. Games and practices count as jump work too, so the block only gets longer in weeks your knees feel the same or better.'],
+ bal:['Balance warm-up','5 minutes of standing on one leg: eyes open, then closed, then on a pillow or pad. It mainly helps people who have sprained an ankle before, by lowering the chance of doing it again. Optional.'],
+ isomax:['Near-max holds','Short holds of 3 to 5 seconds pushing as hard as you safely can, after the easier 30 to 45 second holds warm you up. They build the strength in the exact position you hold. Back off if anything hurts past 3 of 10.'],
+ off:['Off day','A full day with no training at all. Pick the day you can never train. The rest of the week is built around it, so the hardest days stay apart.'],
  warm:['Jump day warm-up','20 to 30 minutes: holds for the knees, dynamic stretches, skips and sprint drills, then jumps building from easy to 100%. Only go up if nothing hurts.'],
  tempo:['Tempo','How long each part of a rep takes. Slow tempo, like 3 to 5 seconds down and up, keeps the weight light but the work real.'],
  engine:['Build the engine','For jumpers whose strength is still early. Strength is the biggest, safest gain available, so lifting comes first and jumping stays at small, high-quality doses.'],
@@ -251,6 +254,7 @@ const EX=[
  ['drop','Drop landing','rea','bw',80,3,'Step off a box and stick the landing. Builds landing strength before depth jumps.',['Step off a low box','Land on both feet, hips back','Freeze for 2 seconds'],['depth','pogo'],['spn','nord']],
  ['pogo','Pogo hops','rea','bw',92,3,'Small, fast, stiff hops off the ankles. Wakes up springy calves and Achilles.',['Stay on the balls of your feet','Knees almost straight','Bounce like the floor is hot'],['hurd','drop'],['slcalf','tib']],
  ['hurd','Hurdle hops','rea','bw',94,4,'Repeated jumps over low hurdles with short ground contacts.',['Low hurdles to start','Quick off the floor','Knees up, stay tall'],['pogo','depth'],['bsq']],
+ ['bal','Single-leg balance','ten','bw',5,1,'Standing on one leg to train the small ankle muscles and reflexes. Mainly for people who have sprained an ankle before.',['Stand on one leg, knee soft','30 seconds eyes open, then eyes closed','Progress to a pillow or pad'],['tib'],['slcalf','pogo']],
  ['spn','Spanish squat hold','ten','bw',5,2,'Band behind the knees, sit back and hold. Loads the knee tendon and often calms knee pain.',['Band behind the knees, anchored','Sit back, shins vertical','Hold at a strong but easy effort'],['wall','extiso'],['bsq','clean']],
  ['wall','Wall sit hold','ten','bw',5,1,'A knee hold with no equipment. Same job as the Spanish squat.',['Back flat on the wall','Knees at about 90 degrees','Breathe and hold, hips level'],['spn','extiso'],['gob']],
  ['extiso','Knee extension hold','ten','gym',5,1,'Hold the leg extension machine still at a set angle. Loads the knee tendon directly.',['Set the machine at a comfortable angle','Push and hold at about 70% effort','30 to 45 seconds'],['spn','wall','legext'],['tempo']],
@@ -288,12 +292,12 @@ const STAGES=[['Push up hard','conc','Heavy lifts with full effort on the way up
 const PROF={engine:['Build the engine','Strength first','str'],balanced:['Load the spring','Strength and power together','pow'],spring:['Sharpen the bounce','Strong, needs more bounce','rea']};
 
 /* ---------- state ---------- */
-const DEF={ft:'6',inch:'0',wt:'145',age:'20',sv:'20',av:'26',reach:'rim',foot:'two',appr:'all',style:'bounce',gym:'little',sq:'dk',jx:'none',sport:'vb',days:'6',games:['Mon','Wed'],eq:'gym',inj:['none'],pain:1};
+const DEF={ft:'6',inch:'0',wt:'145',age:'20',sv:'20',av:'26',reach:'rim',foot:'two',appr:'all',style:'bounce',gym:'little',sq:'dk',jx:'none',sport:'vb',days:'6',games:['Mon','Wed'],eq:'gym',inj:['none'],pain:1,off:'Sun',sprain:'no'};
 const KEY='updraft-proto-v1';
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 const todayIdx=(new Date().getDay()+6)%7;
 if(!S||!S.ans)S={ans:{...DEF},stage:'welcome',step:0,done:{},pain:{},wk:0,day:todayIdx,tab:'today',swap:{},lf:'all',q:''};
-S.no=S.no||[];
+S.no=S.no||[];if(!S.ans.off)S.ans.off='Sun';if(!S.ans.sprain)S.ans.sprain='no';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- onboarding ---------- */
@@ -314,9 +318,11 @@ const STEPS=[
   {k:'sport',l:'Main sport',type:'seg',o:[['vb','Volleyball'],['bb','Basketball'],['track','Track jumps'],['dunk','Dunking'],['other','Other']]},
   {k:'days',l:'Training days a week',type:'seg',o:[['3','3'],['4','4'],['5','5'],['6','6']]},
   {k:'games',l:'Days you play or practice',term:'game',type:'multi',o:DAYS.map(d=>[d,d])},
-  {k:'eq',l:'Equipment',type:'seg',o:[['gym','Full gym'],['db','Dumbbells and a bench'],['bw','Body weight and a band']]}]},
+  {k:'eq',l:'Equipment',type:'seg',o:[['gym','Full gym'],['db','Dumbbells and a bench'],['bw','Body weight and a band']]},
+  {k:'off',l:'Your off day',term:'off',type:'seg',o:DAYS.map(d=>[d,d])}]},
  {t:'Aches and injuries',d:'Be honest. This changes what is safe to start with.',f:[
   {k:'inj',l:'Anything hurting, or injured in the last year?',type:'multi',o:[['none','Nothing'],['knee','Knee or patellar tendon'],['ach','Achilles or ankle'],['back','Lower back'],['ham','Hamstring or hip'],['sho','Shoulder']]},
+  {k:'sprain',l:'Ever sprained an ankle?',type:'seg',o:[['no','No'],['yes','Yes']]},
   {k:'pain',l:'Pain right now',term:'pain',type:'slider'}]}
 ];
 const lbl=(k,v)=>{for(const s of STEPS)for(const f of s.f)if(f.k===k&&f.o){const o=f.o.find(o=>o[0]===v);if(o)return o[1]}return v};
@@ -377,7 +383,8 @@ function profile(a){
  if(care)notes.push(hurt?'Pain is at or over 3 of 10, so your first week is holds and recovery only. Get it checked before you load it.':`Because of your ${inj.map(i=>lbl('inj',i).toLowerCase()).join(' and ')}, depth jumps are off this block, you get extra holds, and the pain rule applies to every session.`);
  if(+a.age&&+a.age<16)notes.push('Under 16: keep loads light, focus on technique, and keep playing lots of sport.');
  if(a.games.length)notes.push(`Games or practice on ${a.games.join(', ')} count as jumping. Lift at least 4 hours before playing, or right after.`);
- return {key,lvl,why,notes,care,hurt,stage:key==='engine'?0:key==='balanced'?1:3,bmi};
+ if(a.sprain==='yes'||inj.includes('ach'))notes.push('Past ankle sprain or ankle trouble: you get an optional 5-minute balance warm-up on leg and jump days.');
+ return {bal:a.sprain==='yes'||inj.includes('ach'),key,lvl,why,notes,care,hurt,stage:key==='engine'?0:key==='balanced'?1:3,bmi};
 }
 const AV={gym:['gym','db','bw'],db:['db','bw'],bw:['bw']};
 const DOSE={
@@ -394,11 +401,14 @@ const DOSE={
  pogo:[[2,'2 × 10','Low and fast'],[3,'3 × 10','Low and fast'],[3,'3 × 12','Low and fast'],[2,'2 × 10','Easy']],
  drop:[[3,'3 × 3','Stick it for 2 s'],[3,'3 × 4','Stick it for 2 s'],[3,'3 × 4','Stick it for 2 s'],[2,'2 × 3','Easy']],
  hold:[[3,'3 × 30 to 45 s','Strong but easy','iso']],
- chold:[[3,'3 × 30 s','Hold at the top','iso']]
+ chold:[[3,'3 × 30 s','Hold at the top','iso']],
+ isomax:[[4,'4 × 3 to 5 s','Near-max effort, after the 70% holds','isomax'],[5,'5 × 3 to 5 s','Near-max effort, after the 70% holds','isomax'],[5,'5 × 3 to 5 s','Near-max effort, after the 70% holds','isomax'],[3,'3 × 3 to 5 s','Strong, not max','isomax']],
+ bal:[[1,'5 min','Optional. Eyes open, then closed','bal']]
 };
 const pickDose=(t,w,lvl)=>{const d=DOSE[t];const arr=Array.isArray(d)?d:d[lvl];return arr[Math.min(w,arr.length-1)]};
-const BLOCK={new:[5,8,10,5],exp:[5,10,15,5]};
-const SCHED={'3':['L1','R','L2','R','X','J','X'],'4':['L1','UP','L2','R','X','J','R'],'5':['L1','UP','L2','R','EZ','J','X'],'6':['L1','UP','L2','UP2','EZ','J','R']};
+const BLOCK={new:[5,8,10,5],exp:[5,8,12,5]};
+// each week is written so the last slot is the off day; it is rotated to land on the day the user picks
+const SCHED={'3':['L1','R','L2','X','J','R','X'],'4':['L1','UP','L2','R','J','R','X'],'5':['L1','UP','L2','R','EZ','J','X'],'6':['L1','UP','L2','UP2','EZ','J','X']};
 function slots(k,p){
  const e=p.key;
  const pw=e==='engine'?['boxj','dbjs']:e==='spring'?['clean','dbjs','boxj']:['tbj','dbjs','boxj'];
@@ -406,32 +416,40 @@ function slots(k,p){
  const main1=e==='engine'?['boxsq','gob','step']:['bsq','gob','rfe'];
  const main2=e==='engine'?['tbdl','gob','step']:['fsq','tbdl','rfe'];
  const reac=p.care?['drop']:e==='spring'?['depth']:['pogo'];
+ const bal=p.bal?[[['bal'],'bal','bal']]:[];
+ const imax=c=>p.stage===1&&!p.hurt?[[c,'isomax','imax']]:[];
  return {
-  L1:{n:'Leg day 1',t:'legs',m:60,s:[[['spn','wall'],'iso'],[pw,'pow'],[main1,'main'],[['ht','rdl'],'acc'],[['calf','slcalf'],'calf']]},
-  L2:{n:'Leg day 2',t:'legs',m:60,s:[[['extiso','spn','wall'],'iso'],[pw2,'pow'],[main2,'main'],[['nord'],'acc'],[['slcalf'],'calf']]},
+  L1:{n:'Leg day 1',t:'legs',m:60,s:[...bal,[['spn','wall'],'iso'],...imax(['spn','wall']),[pw,'pow'],[main1,'main'],[['ht','rdl'],'acc'],[['calf','slcalf'],'calf']]},
+  L2:{n:'Leg day 2',t:'legs',m:60,s:[...bal,[['extiso','spn','wall'],'iso'],...imax(['extiso','spn','wall']),[pw2,'pow'],[main2,'main'],[['nord'],'acc'],[['slcalf'],'calf']]},
   UP:{n:'Upper body',t:'upper',m:45,s:[[['band'],'circ'],[['bench','push'],'up'],[['pull'],'up'],[['row','pull'],'acc'],[['lat','band'],'acc']]},
   UP2:{n:'Upper body 2',t:'upper',m:40,s:[[['band'],'circ'],[['push'],'up'],[['row','pull'],'up'],[['core'],'acc']]},
   EZ:{n:'Easy legs',t:'easy',m:35,s:[[['tempo','gob','wall'],'tempo'],[['bext','ht','rdl'],'easy'],[['tib'],'easy']]},
-  J:{n:'Jump day',t:'jump',m:55,s:[['warm','warm'],[['appr'],'block'],[reac,reac[0]==='depth'?'depth':reac[0]]]},
+  J:{n:'Jump day',t:'jump',m:55,s:[...bal,['warm','warm'],[['appr'],'block'],[reac,reac[0]==='depth'?'depth':reac[0]]]},
   R:{n:'Recovery',t:'rec',m:15,s:[[p.care?['spn','wall']:['spn','wall'],'hold'],[['slcalf'],'chold'],['mob','mob']]},
   X:{n:'Rest',t:'rest',m:0,s:[]}
  }[k];
 }
 function plan(a,p){
- const av=AV[a.eq],sched=SCHED[a.days]||SCHED['4'];
+ const av=AV[a.eq],tpl=SCHED[a.days]||SCHED['4'],off=Math.max(0,DAYS.indexOf(a.off||'Sun'));
+ const sched=DAYS.map((_,d)=>tpl[(d-off-1+14)%7]);
+ // jump block length: don't add time in a week where morning pain is up on last week
+ const mx=w=>Math.max(-1,...DAYS.map((_,d)=>S.pain[`${w}-${d}`]??-1));
+ const bm=[],held=[];
+ for(let w=0;w<4;w++){let m=BLOCK[p.lvl][w];held[w]=false;if(w>0&&w<3&&mx(w-1)>=0&&mx(w)>mx(w-1)&&m>bm[w-1]){m=bm[w-1];held[w]=true}bm.push(m)}
  return [0,1,2,3].map(w=>sched.map((k0,d)=>{
   let k=k0;
   if(w===3&&(k==='UP'||k==='UP2'))k='R';          // deload drops the general days
   if(p.hurt&&w===0&&k!=='X')k='R';                  // pain at or over 3: holds only to start
   const sl=slots(k,p);
-  const ex=sl.s.map(([c,type],i)=>{
+  let oi=0;
+  const ex=sl.s.map(([c,type,tag],i)=>{
    if(type==='warm')return {id:null,name:'Warm-up',type,sets:1,dose:'20 to 30 min',note:'Holds, stretches, skips, then jumps building to 100%',k:'warm'};
    if(type==='mob')return {id:null,name:'Mobility',type,sets:1,dose:'10 min',note:'Hips, ankles, upper back',k:null};
-   const sk=`${k}-${i}`;
+   const sk=tag?`${k}-${tag}`:`${k}-${oi++}`;
    const ok=x=>X[x]&&av.includes(X[x].eq)&&!S.no.includes(x);
    const r0=X[c[0]].r;
    let id=S.swap[sk]&&X[S.swap[sk]]&&!S.no.includes(S.swap[sk])?S.swap[sk]:(c.find(ok)||X[c[0]].sw.find(ok)||EX.find(e=>e.r===r0&&ok(e.id))?.id||c[0]);
-   if(type==='block'){const m=BLOCK[p.lvl][w]*(p.care?0.6:1)|0||3;return {id,type,sets:1,dose:`${m} min block`,note:'Every jump at 100%. Stop when quality drops.',k:'block5',min:m,sk}}
+   if(type==='block'){const m=bm[w]*(p.care?0.6:1)|0||3;return {id,type,sets:1,dose:`${m} min block`,note:held[w]?'Held at last week\'s length: morning pain is up this week. Stop after 2 to 3 jumps in a row 5 to 10% under your best touch.':'Full rest between jumps. Stop after 2 to 3 jumps in a row land 5 to 10% under your best touch.',k:'block5',min:m,sk}}
    const [n,dl,nt,tk]=pickDose(type,w,p.lvl);
    return {id,type,sets:n,dose:dl,note:nt,k:tk,sk,cand:c};
   });
@@ -466,7 +484,7 @@ function exRow(e,i,day){
  return `<div class="ex"><div class="exh">${name}${x&&e.sk?`<button class="swap" data-swap="${e.sk}" data-cur="${x.id}" data-c="${(e.cand||[]).join(',')}" data-dn="${esc(day.name)}" aria-label="Swap ${x.n} for another exercise">Swap</button>`:''}</div>
   <p class="dose"><b>${e.type==='block'?T('block5',e.dose):esc(e.dose)}</b> · ${note}</p>${body}</div>`;
 }
-const noteTerm=(n,k)=>{const m={tank:/in the tank/,pct:/\d+%/,deload:/half the work/,iso:/70% effort/,tempo:/3 to 5 s down and up|slow/,rsi:/Short ground contact|Crisp/};const r=m[k];return r&&r.test(n)?esc(n).replace(r,s=>T(k,s)):esc(n)};
+const noteTerm=(n,k)=>{const m={tank:/in the tank/,pct:/\d+%/,deload:/half the work/,iso:/70% effort/,tempo:/3 to 5 s down and up|slow/,rsi:/Short ground contact|Crisp/,isomax:/Near-max effort|Strong, not max/,bal:/Optional/};const r=m[k];return r&&r.test(n)?esc(n).replace(r,s=>T(k,s)):esc(n)};
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.max(0,s)%60).padStart(2,'0')}`;
 const TM={left:null,run:false,id:0};
 
@@ -519,11 +537,12 @@ function meView(){
   <li><span>${T('load','Load management')} comes first. Add a little each week, never a lot.</span></li>
   <li><span>${T('pain','Pain rule')}: check every morning, stop at 3 of 10.</span></li>
   <li><span>Every 4th week is a ${T('deload','deload')}. One quality jump day a week.</span></li></ul></section>
+ <section class="card"><h3>${T('off','Your off day')}</h3><p class="small mut">Change it any time. Your week rebuilds around it.</p><div class="seg">${DAYS.map(d=>`<button class="opt" data-off="${d}" aria-pressed="${a.off===d}">${d}</button>`).join('')}</div></section>
  <section class="card"><h3>Your answers</h3><p class="small mut">${esc(a.ft)}' ${esc(a.inch)}" · ${esc(a.wt)} lb · ${esc(a.age)} yrs · approach ${esc(a.av)} in · ${lbl('style',a.style)} · ${lbl('sport',a.sport)} · ${esc(a.days)} days · ${lbl('eq',a.eq)}</p>
   <button class="btn ghost" data-go="redo">Change my answers</button></section>
  ${S.no.length?`<section class="card"><h3>Not at my gym</h3><p class="small mut">Hidden from your plan. Tap one to bring it back.</p><div class="lk">${S.no.map(id=>`<button data-restore="${id}"><span class="dot" style="--c:var(--${X[id].r})"></span>${X[id].n} <span aria-hidden="true">↺</span></button>`).join('')}</div></section>`:''}
  <section class="card"><button class="btn ghost" data-go="reset">Start over</button></section>
- <p class="proto">App version 4 (Dec 16): swap picker, machine exercises.</p>
+ <p class="proto">App version 5 (Dec 16): pick your off day, smarter jump block, near-max holds, balance warm-up.</p>
  <p class="proto">Built on publicly shared principles from elite jump coaching. General guidance, not medical advice.</p>`;
 }
 
@@ -625,6 +644,7 @@ document.addEventListener('click',ev=>{
  if(d.pick){const [sk,id]=d.pick.split('|');S.swap[sk]=id;closeSheet();render();return}
  if(d.unpick){delete S.swap[d.unpick];closeSheet();render();return}
  if(d.nohave){if(!S.no.includes(d.nohave))S.no.push(d.nohave);for(const k in S.swap)if(S.swap[k]===d.nohave)delete S.swap[k];closeSheet();render();return}
+ if(d.off){S.ans.off=d.off;render();return}
  if(d.restore){S.no=S.no.filter(x=>x!==d.restore);render();return}
  if(d.lf){S.lf=d.lf;render();return}
  if(d.tm){if(d.tm==='reset'){stopT();TM.left=+d.min*60;render();return}

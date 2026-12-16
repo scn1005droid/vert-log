@@ -1,4 +1,4 @@
-const V='updraft-v4';
+const V='updraft-v5';
 const CORE=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 // only clear old Updraft caches, never Vert log's
