@@ -355,7 +355,7 @@ const XI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 
 /* ---------- Block 1 program ---------- */
 const W=(a,b,c,d)=>[a,b,c,d];
-const ISO={id:'iso',name:'Spanish squat or wall sit hold',t:'hold',w:W([4,'30-45 s'],[4,'30-45 s'],[4,'30-45 s'],[4,'30-45 s']),n:'About 70% effort. It should ease knee pain, not cause it.'};
+const ISO={id:'iso',name:'Spanish squat or wall sit hold',t:'hold',w:W([4,'30-45 s'],[4,'30-45 s'],[4,'30-45 s'],[4,'30-45 s']),n:'About 70% effort. A knee warm-up: it should ease knee pain, not cause it.'};
 const P={
  A:{title:'Lower A',sub:'Squat focus',time:'60-75 min',vb:true,warm:true,ex:[ISO,
   {id:'boxjump',name:'Box jump, low box',t:'reps',w:W([3,3],[4,3],[4,3],[2,3]),n:'Max intent, land softly, step down, full rest. Skip it if you lift before volleyball.'},
@@ -397,7 +397,7 @@ const PHASE={0:'Learn the moves light and test your vert.',1:'Find your weights.
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const BLOCK=[5,8,10,5];
 const MAIN=['3 × 8','4 × 6','4 × 5','2 × 5'];
-const WARM=[['w1','Wall sit or Spanish squat, 2 × 30 s'],['w2','Leg swings and hip openers'],['w3','High knees, butt kicks, A-skips, B-skips, 2 × 20 m'],['w4','Ramp-up: 6-8 approach jumps, 10% up to 100%']];
+const WARM=[['w1','Wall sit or Spanish squat, 2 × 30 s'],['w2','Leg swings and hip openers'],['w3','High knees, butt kicks, A-skips, B-skips, 2 × 20 m'],['w4','Ramp-up: 6-8 approach jumps, 10% up to 100%'],['w5','Optional, if you have sprained an ankle: single-leg balance, 30 s per leg, eyes open then closed']];
 const WEEKNOTE={1:'Learn the lifts and find your weights. The last rep should feel like 3 more were possible.',2:'Add a little weight (5-10 lb on squat and trap bar) if last week felt clean and your knees stayed under 3/10.',3:'Heaviest week of the block. Still leave 2 reps in the tank.',4:'Deload: half the sets at Week 3 weights. Skip Tuesday if tired. Retest your vert at the end of the week.'};
 const LIFTS=[];for(const k of ['A','B','U'])for(const e of P[k].ex)if(e.t==='lift'&&!LIFTS.some(x=>x.id===e.id))LIFTS.push(e);
 
@@ -478,7 +478,7 @@ function viewToday(){
   const d=S.date,w=weekOf(d),k=dkey(d),pp=P[k],r=getDay(d);
   let h=header()+phase(w)+morning(d);
   if(r.pain>=3){const prev=getDay(addDays(d,-1)).pain;
-    h+=`<div class="alert"><b>Knees at ${r.pain}/10.</b> Make leg work easier today (less depth, less weight) or skip it. Keep the isometric holds, they often calm the knee down.${prev>=3?`<p class="mt"><b>Two days in a row at 3+.</b> The rule is to repeat last week instead of moving on.</p><button class="btn sm2 gh mt" data-repeat>Repeat this week</button>`:''}<p class="xs mute mt">Sharp pain, swelling or the knee giving way: stop and see a physio.</p></div>`}
+    h+=`<div class="alert"><b>Knees at ${r.pain}/10.</b> Make leg work easier today (less depth, less weight) or skip it. Keep the isometric holds as a knee warm-up, they can ease pain for a short while.${prev>=3?`<p class="mt"><b>Two days in a row at 3+.</b> The rule is to repeat last week instead of moving on.</p><button class="btn sm2 gh mt" data-repeat>Repeat this week</button>`:''}<p class="xs mute mt">Sharp pain, swelling or the knee giving way: stop and see a physio.</p></div>`}
   if(pp.rest){h+=`<div class="rest"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="var(--brs)"/><path d="M74 34a28 28 0 1 0 14 40 23 23 0 1 1-14-40z" fill="var(--br)"/></svg><h2>Rest day</h2><p>Nothing to train. Eat well, about 145 g of protein.</p></div>`}
   else if(pp.jump)h+=jumpView(d,w,r);
   else{
@@ -501,12 +501,12 @@ function jumpView(d,w,r){
   let q='';for(let i=1;i<=5;i++)q+=`<button class="${j.q===i?'on':''}" data-q="${i}" aria-pressed="${j.q===i}">${i}</button>`;
   return `<section class="cd"><h2>Warm-up, 20-30 min</h2><div class="mt">${warm}</div></section>
   <section class="tmr"><p>${w===0?'Prep week: try a short block':'Max-effort block'} · ${tg} min</p><div class="big" id="clock">${clockTxt(d,tg)}</div>
-  <p>Attack approach, reach for a target. Walk back, 30-60 s between jumps.</p>
+  <p>Attack approach, reach for a target. Walk back, 30-60 s between jumps. Stop when 2-3 jumps in a row land 5-10% under your best touch today.</p>
   <div class="row"><button data-jt="reset">Reset</button><button class="pri" data-jt="go" id="jgo">${S.jt?.run?'Pause':(S.jt?.acc?'Resume':'Start block')}</button></div></section>
   <section class="cd"><span class="lbl">Jumps</span><div class="cnt"><button class="minus" data-cnt="-1" aria-label="Remove a jump">−</button><button class="plus" data-cnt="1"><b id="jc">${+j.count||0}</b><span>Tap after<br>each jump</span></button></div>
   <label class="lbl mt2" for="jbest">Best touch or target hit</label><input id="jbest" data-j="best" placeholder="e.g. rim, or 10'2&quot; on the backboard" value="${esc(j.best)}">
   <span class="lbl mt2">How springy did you feel?</span><div class="seg">${q}</div><div class="scale"><span>Flat</span><span>Springy</span></div>
-  <div class="mt2"><button class="tg${j.stop?' on':''}" data-jf="stop"><span>Stopped early<small>Quality dropped or knee hit 3/10</small></span><span class="sw"></span></button>
+  <div class="mt2"><button class="tg${j.stop?' on':''}" data-jf="stop"><span>Stopped early<small>2-3 jumps 5-10% under my best, or knee hit 3/10</small></span><span class="sw"></span></button>
   <button class="tg${j.game?' on':''}" data-jf="game"><span>Extra game replaced it<small>An extra volleyball game this week</small></span><span class="sw"></span></button></div>
   <p class="xs mute mt">Film 2 or 3 of your best jumps in slow motion to compare over the months.</p></section>`;
 }
